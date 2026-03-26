@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>范营大包建房建筑材料用量估算工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px 30px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 13px;
+        }
+        
+        .content {
+            padding: 25px 30px;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            color: #1e3c72;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .input-group label {
+            color: #555;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .input-group input, .input-group select {
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            border-color: #2a5298;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+        
+        .brick-coeff-info {
+            background: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        
+        .brick-coeff-info #brickCoeffInfo {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        
+        .brick-coeff-info .hint {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .input-group input.blue-input {
+            background: #e7f3ff;
+            border-color: #2196F3;
+        }
+        
+        .price-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        
+        .coeff-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        
+        .coeff-input {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .coeff-input label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .coeff-input input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        .coeff-input input:focus {
+            border-color: #11998e;
+            outline: none;
+        }
+        
+        .price-input {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .price-input label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .price-input input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        .btn-calculate {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-calculate:active {
+            transform: translateY(0);
+            opacity: 0.9;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.active {
+            display: block;
+        }
+        
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .result-table th {
+            background: #2a5298;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .result-table th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+        
+        .result-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+        
+        .result-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        
+        .result-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .result-table tr.total-row {
+            background: #11998e;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .result-table tr.total-row td {
+            border-bottom: none;
+        }
+        
+        .formula-note {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .formula-note h4 {
+            color: #856404;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .formula-note ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        
+        .tips {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .tips p {
+            color: #555;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ 范营大包建房建筑材料用量估算工具</h1>
+            <p>统一系数估算 · 面积×系数直接计算 · 含报价汇总</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="section-title">📐 输入参数</div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>建筑类型</label>
+                        <select id="buildingType" onchange="updateBrickCoeff()">
+                            <option value="312" data-height="4.2">单层别墅 (4.2米)</option>
+                            <option value="300" data-height="3.9">单层平房 (3.9米)</option>
+                            <option value="298" data-height="3.9+3.6" selected>两层别墅 (3.9+3.6米)</option>
+                            <option value="286" data-height="3.9+3.6+3.3">三层别墅 (3.9+3.6+3.3米)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>总建筑面积 (㎡)</label>
+                        <input type="number" id="area" class="blue-input" value="330.88" oninput="calculate()">
+                    </div>
+                </div>
+                
+                <div class="brick-coeff-info">
+                    <span id="brickCoeffInfo">当前砖系数：298 块/㎡（两层别墅 实测平均）</span>
+                    <span class="hint">💡 可手动修改下方系数</span>
+                </div>
+                
+                <div class="section-title" style="margin-top: 20px;">⚙️ 材料用量系数设置（可调整）</div>
+                <div class="coeff-inputs">
+                    <div class="coeff-input">
+                        <label>砖系数 (块/㎡)</label>
+                        <input type="number" id="brickCoeff" value="298" step="1" oninput="calculate()">
+                    </div>
+                    <div class="coeff-input">
+                        <label>沙子系数 (吨/㎡)</label>
+                        <input type="number" id="sandCoeff" value="0.34" step="0.01" oninput="calculate()">
+                    </div>
+                    <div class="coeff-input">
+                        <label>水泥系数 (吨/㎡)</label>
+                        <input type="number" id="cementCoeff" value="0.11" step="0.01" oninput="calculate()">
+                    </div>
+                    <div class="coeff-input">
+                        <label>钢筋系数 (吨/㎡)</label>
+                        <input type="number" id="steelCoeff" value="0.035" step="0.001" oninput="calculate()">
+                    </div>
+                    <div class="coeff-input">
+                        <label>混凝土系数 (立方/㎡)</label>
+                        <input type="number" id="concreteCoeff" value="0.23" step="0.01" oninput="calculate()">
+                    </div>
+                    <div class="coeff-input">
+                        <label>抹灰系数 (㎡/㎡)</label>
+                        <input type="number" id="plasterCoeff" value="3.4" step="0.1" oninput="calculate()">
+                    </div>
+                </div>
+                
+                <div class="section-title" style="margin-top: 20px;">💰 材料单价设置</div>
+                <div class="price-inputs">
+                    <div class="price-input">
+                        <label>砖 (元/块)</label>
+                        <input type="number" id="brickPrice" value="0.5" step="0.05" oninput="calculate()">
+                    </div>
+                    <div class="price-input">
+                        <label>沙子 (元/吨)</label>
+                        <input type="number" id="sandPrice" value="70" step="5" oninput="calculate()">
+                    </div>
+                    <div class="price-input">
+                        <label>水泥 (元/吨)</label>
+                        <input type="number" id="cementPrice" value="420" step="10" oninput="calculate()">
+                    </div>
+                    <div class="price-input">
+                        <label>钢筋 (元/吨)</label>
+                        <input type="number" id="steelPrice" value="4800" step="100" oninput="calculate()">
+                    </div>
+                    <div class="price-input">
+                        <label>混凝土 (元/立方)</label>
+                        <input type="number" id="concretePrice" value="450" step="10" oninput="calculate()">
+                    </div>
+                </div>
+                
+                <button type="button" id="calcBtn" class="btn-calculate">开始计算</button>
+            </div>
+            
+            <div class="result-section" id="resultSection">
+                <div class="section-title">📊 材料用量估算 & 报价结果</div>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>材料名称</th>
+                            <th>用量</th>
+                            <th>单位</th>
+                            <th>单价 (元)</th>
+                            <th>金额 (元)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>砖</td>
+                            <td id="brickQty">-</td>
+                            <td>块</td>
+                            <td id="brickUnitPrice">-</td>
+                            <td id="brickCost">-</td>
+                        </tr>
+                        <tr>
+                            <td>沙子</td>
+                            <td id="sandQty">-</td>
+                            <td>吨</td>
+                            <td id="sandUnitPrice">-</td>
+                            <td id="sandCost">-</td>
+                        </tr>
+                        <tr>
+                            <td>水泥</td>
+                            <td id="cementQty">-</td>
+                            <td>吨</td>
+                            <td id="cementUnitPrice">-</td>
+                            <td id="cementCost">-</td>
+                        </tr>
+                        <tr>
+                            <td>钢筋</td>
+                            <td id="steelQty">-</td>
+                            <td>吨</td>
+                            <td id="steelUnitPrice">-</td>
+                            <td id="steelCost">-</td>
+                        </tr>
+                        <tr>
+                            <td>混凝土</td>
+                            <td id="concreteQty">-</td>
+                            <td>立方</td>
+                            <td id="concreteUnitPrice">-</td>
+                            <td id="concreteCost">-</td>
+                        </tr>
+                        <tr>
+                            <td>抹灰（仅参考）</td>
+                            <td id="plasterQty">-</td>
+                            <td>㎡</td>
+                            <td>—</td>
+                            <td>不计价</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="4">总报价（元）</td>
+                            <td id="totalCost">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="formula-note">
+                    <h4>📋 计算公式说明（当前系数）</h4>
+                    <ul>
+                        <li><strong>砖用量：</strong>面积 × <span id="coefBrick">298</span> 块/㎡</li>
+                        <li><strong>沙子：</strong>面积 × <span id="coefSand">0.34</span> 吨/㎡</li>
+                        <li><strong>水泥：</strong>面积 × <span id="coefCement">0.11</span> 吨/㎡</li>
+                        <li><strong>钢筋：</strong>面积 × <span id="coefSteel">0.035</span> 吨/㎡</li>
+                        <li><strong>混凝土：</strong>面积 × <span id="coefConcrete">0.23</span> 立方/㎡</li>
+                        <li><strong>抹灰：</strong>面积 × <span id="coefPlaster">3.4</span> ㎡/㎡（仅供参考，不参与报价）</li>
+                        <li><strong>总报价：</strong>砖 + 沙子 + 水泥 + 钢筋 + 混凝土 各项金额合计</li>
+                    </ul>
+                </div>
+                
+                <div class="tips">
+                    <p>💡 温馨提示：以上为估算结果，实际用量受施工工艺、墙体厚度、材料损耗等因素影响，建议按10-15%预留损耗。价格基于2025年市场行情，实际采购请以当地建材市场价格为准。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 根据建筑类型更新砖系数
+        function updateBrickCoeff() {
+            const select = document.getElementById('buildingType');
+            const selectedOption = select.options[select.selectedIndex];
+            const coeff = selectedOption.value;
+            const height = selectedOption.getAttribute('data-height');
+            
+            document.getElementById('brickCoeff').value = coeff;
+            document.getElementById('brickCoeffInfo').textContent = `当前砖系数：${coeff} 块/㎡（${height}米 实测）`;
+            calculate();
+        }
+        
+        function calculate() {
+            const area = parseFloat(document.getElementById('area').value) || 0;
+            
+            // 获取系数
+            const brickCoeff = parseFloat(document.getElementById('brickCoeff').value) || 0;
+            const sandCoeff = parseFloat(document.getElementById('sandCoeff').value) || 0;
+            const cementCoeff = parseFloat(document.getElementById('cementCoeff').value) || 0;
+            const steelCoeff = parseFloat(document.getElementById('steelCoeff').value) || 0;
+            const concreteCoeff = parseFloat(document.getElementById('concreteCoeff').value) || 0;
+            const plasterCoeff = parseFloat(document.getElementById('plasterCoeff').value) || 0;
+            
+            // 获取单价
+            const brickPrice = parseFloat(document.getElementById('brickPrice').value) || 0;
+            const sandPrice = parseFloat(document.getElementById('sandPrice').value) || 0;
+            const cementPrice = parseFloat(document.getElementById('cementPrice').value) || 0;
+            const steelPrice = parseFloat(document.getElementById('steelPrice').value) || 0;
+            const concretePrice = parseFloat(document.getElementById('concretePrice').value) || 0;
+            
+            if (area <= 0) {
+                return;
+            }
+            
+            // 计算用量
+            const brickQty = Math.round(area * brickCoeff);
+            const sandQty = (area * sandCoeff).toFixed(2);
+            const cementQty = (area * cementCoeff).toFixed(2);
+            const steelQty = (area * steelCoeff).toFixed(2);
+            const concreteQty = (area * concreteCoeff).toFixed(2);
+            const plasterQty = (area * plasterCoeff).toFixed(2);
+            
+            // 计算金额
+            const brickCost = (brickQty * brickPrice).toFixed(0);
+            const sandCost = (sandQty * sandPrice).toFixed(0);
+            const cementCost = (cementQty * cementPrice).toFixed(0);
+            const steelCost = (steelQty * steelPrice).toFixed(0);
+            const concreteCost = (concreteQty * concretePrice).toFixed(0);
+            
+            const totalCost = parseFloat(brickCost) + parseFloat(sandCost) + parseFloat(cementCost) + parseFloat(steelCost) + parseFloat(concreteCost);
+            
+            // 更新显示
+            document.getElementById('brickQty').textContent = brickQty.toLocaleString();
+            document.getElementById('sandQty').textContent = sandQty;
+            document.getElementById('cementQty').textContent = cementQty;
+            document.getElementById('steelQty').textContent = steelQty;
+            document.getElementById('concreteQty').textContent = concreteQty;
+            document.getElementById('plasterQty').textContent = plasterQty;
+            
+            document.getElementById('brickUnitPrice').textContent = brickPrice + ' 元/块';
+            document.getElementById('sandUnitPrice').textContent = sandPrice + ' 元/吨';
+            document.getElementById('cementUnitPrice').textContent = cementPrice + ' 元/吨';
+            document.getElementById('steelUnitPrice').textContent = steelPrice + ' 元/吨';
+            document.getElementById('concreteUnitPrice').textContent = concretePrice + ' 元/立方';
+            
+            document.getElementById('brickCost').textContent = parseInt(brickCost).toLocaleString();
+            document.getElementById('sandCost').textContent = parseInt(sandCost).toLocaleString();
+            document.getElementById('cementCost').textContent = parseInt(cementCost).toLocaleString();
+            document.getElementById('steelCost').textContent = parseInt(steelCost).toLocaleString();
+            document.getElementById('concreteCost').textContent = parseInt(concreteCost).toLocaleString();
+            
+            document.getElementById('totalCost').textContent = totalCost.toLocaleString();
+            
+            // 更新公式说明中的系数显示
+            document.getElementById('coefBrick').textContent = brickCoeff;
+            document.getElementById('coefSand').textContent = sandCoeff;
+            document.getElementById('coefCement').textContent = cementCoeff;
+            document.getElementById('coefSteel').textContent = steelCoeff;
+            document.getElementById('coefConcrete').textContent = concreteCoeff;
+            document.getElementById('coefPlaster').textContent = plasterCoeff;
+            
+            document.getElementById('resultSection').classList.add('active');
+        }
+        
+        // 页面加载时自动计算
+        calculate();
+        
+        // 添加按钮点击事件（兼容手机端）
+        document.getElementById('calcBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            calculate();
+        });
+    </script>
+</body>
+</html>
